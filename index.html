@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#171a13">
+    <meta name="description" content="Тактическое приключение по пустошам Мохаве. Доставь координаты каравана до радиовышки.">
+    <title>Последний свет · Пустошь 2287</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="src/main.js"></script>
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Последний свет">
+        <span class="brand-mark">☢</span>
+        <span class="brand-title">ПУСТОШЬ <b>/ 2287</b></span>
+      </a>
+      <div class="world-state"><span class="signal"></span>СИГНАЛ КАРАВАНА <span class="divider">/</span> МОХАВЕ</div>
+      <span class="top-code">NW-04 / 36°09′N</span>
+    </header>
+
+    <main id="top">
+      <section class="mission-heading">
+        <div class="eyebrow"><span>ЗАПИСЬ 014 · ПОЛЕВОЙ ЖУРНАЛ</span><span>ПЕРЕДАЧА 94.7 МГц</span></div>
+        <div class="heading-row">
+          <div>
+            <h1>ПОСЛЕДНИЙ <span>СВЕТ</span></h1>
+            <p class="lead">До темноты нужно добраться до вышки и передать каравану координаты переправы.</p>
+          </div>
+          <div class="objective-card"><span class="objective-icon">⌁</span><div><small>ЗАДАНИЕ</small><strong>Доставить координаты каравана на радиовышку</strong></div></div>
+        </div>
+      </section>
+
+      <section id="briefing" class="briefing">
+        <div class="briefing-art">
+          <div class="art-label"><span>МОХАВЕ · 2287</span><span>УБЕЖИЩЕ 13</span></div>
+          <img class="briefing-courier" src="assets/courier.webp" alt="Курьер из убежища готовится выйти в пустошь">
+          <div class="briefing-copy"><span class="eyebrow-small">НАЧАЛО МАРШРУТА</span><h2>Координаты<br>должны дойти.</h2><p>Караван НКР заглох у сухого русла. Три участка дороги заняты патрулями. Радиовышка всё ещё работает, но только ты знаешь нужную частоту.</p><a class="primary-button setup-link" href="#loadout">ВЫБРАТЬ СНАРЯЖЕНИЕ ↓</a></div>
+        </div>
+        <fieldset id="loadout" class="loadout">
+          <legend>Боевой профиль курьера</legend>
+          <div class="preset-options">
+            <label><input type="radio" name="preset" value="regular" checked><span><b>Универсал</b><em>Баланс</em><small>150 ОЗ · атака 14 · шаг 2</small></span></label>
+            <label><input type="radio" name="preset" value="assault"><span><b>Штурмовик</b><em>Атака</em><small>140 ОЗ · атака 23 · шаг 2</small></span></label>
+            <label><input type="radio" name="preset" value="scout"><span><b>Разведчик</b><em>Уклонение</em><small>135 ОЗ · ловкость 34 · шаг 3</small></span></label>
+          </div>
+          <p id="preset-note" aria-live="polite">Больше всего здоровья. На переправе у курьера 36 ОЗ, а его атака наносит 10 единиц урона.</p>
+          <div class="mission-starts"><button id="start-button" class="primary-button" type="button">I · Выйти из убежища →</button><button id="quick-crossing" class="alt-button" type="button">II · Сразу к каравану →</button></div>
+        </fieldset>
+        <details class="duel-demo">
+          <summary>Автоматический поединок</summary>
+          <p>Курьер и легионер выбирают цель, сближаются и атакуют самостоятельно.</p>
+          <button id="duel-start" class="alt-button" type="button">Провести поединок</button>
+          <p id="duel-result" role="status"></p>
+          <ol id="duel-log" aria-label="Ход поединка" hidden></ol>
+        </details>
+      </section>
+
+      <section id="campaign" class="campaign" hidden>
+        <div class="mission-strip">
+          <div class="mission-progress"><span class="micro-label">МАРШРУТ</span><div class="progress-dots" id="progress-dots" aria-label="Прогресс маршрута"></div><span id="progress-label" class="progress-label">УЧАСТОК 1 ИЗ 3</span></div>
+          <div class="location-name"><span class="signal"></span><span id="location-label">СТАРОЕ ШОССЕ</span></div>
+          <div class="mission-kit"><span>СТИМУЛЯТОРЫ</span><strong id="stimpacks-label">02</strong></div>
+        </div>
+
+        <div class="encounter-heading"><div><span class="eyebrow-small">ПРЕПЯТСТВИЕ НА МАРШРУТЕ</span><h2 id="encounter-title">Пыльный стрелок</h2></div><p id="encounter-description"></p></div>
+
+        <section id="battlefield" class="battlefield" aria-label="Тактическое поле боя">
+          <img class="scene-image" src="assets/wasteland.webp" alt="Ржавый придорожный аванпост в пустыне Мохаве">
+          <div class="scene-shade" aria-hidden="true"></div>
+          <div class="scene-heading"><span>ЗОНА КОНТАКТА</span><span id="distance-label">ДИСТАНЦИЯ 10 · ДАЛЬНОСТЬ 3</span></div>
+          <div id="enemy-intent" class="intent-banner"><i>!</i><span id="enemy-intent-label">СБЛИЖАЕТСЯ · ИЩЕТ ЛИНИЮ ОГНЯ</span></div>
+          <div class="route-line" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div id="enemy-actor" class="actor enemy-actor">
+            <div class="actor-label"><span id="enemy-faction">ПУСТОШЬ</span><strong id="enemy-name">Пыльный стрелок</strong><span class="actor-health"><i id="enemy-health-fill"></i></span><small id="enemy-health-label">80 / 80</small></div>
+            <img src="assets/raider.webp" alt="Противник на дороге">
+          </div>
+          <div id="courier-actor" class="actor courier-actor">
+            <div class="actor-label"><span>УБЕЖИЩЕ 13</span><strong>Курьер</strong><span class="actor-health"><i id="player-health-fill"></i></span><small id="player-health-label">80 / 80</small></div>
+            <img src="assets/courier.webp" alt="Курьер на тактическом поле">
+          </div>
+          <div class="scene-caption"><span>НЕЙТРАЛЬНАЯ ЗОНА · МОХАВЕ</span><span id="round-label">ХОД 00</span></div>
+        </section>
+
+        <div class="play-layout">
+          <section class="decision-panel">
+            <div class="panel-heading"><div><span class="eyebrow-small">ТВОЙ ХОД</span><h3>Выбери действие</h3></div><span class="turn-marker"><i></i> ТЫ УПРАВЛЯЕШЬ КУРЬЕРОМ</span></div>
+            <p id="turn-message" class="turn-message" aria-live="polite">Подготовься к выходу.</p>
+            <div class="action-grid">
+              <button class="action-card fire-action" type="button" data-action="fire" id="fire-button"><span class="action-symbol">⌖</span><span class="action-title">Огонь</span><small id="fire-hint">Выстрелить по цели</small><kbd>1</kbd></button>
+              <button class="action-card vats-action" type="button" data-action="vats" id="vats-button"><span class="action-symbol">V</span><span class="action-title">V.A.T.S.</span><small id="vats-hint">Усиленный выстрел · 2 заряда</small><kbd>2</kbd></button>
+              <button class="action-card" type="button" data-action="advance" id="advance-button"><span class="action-symbol">→</span><span class="action-title">Сблизиться</span><small>Сократить дистанцию ради сильного выстрела</small><kbd>3</kbd></button>
+              <button class="action-card brace-action" type="button" data-action="brace" id="brace-button"><span class="action-symbol">▥</span><span class="action-title">Укрыться</span><small id="brace-hint">Повысить шанс блока и уклонения</small><kbd>4</kbd></button>
+              <button class="action-card" type="button" data-action="stimpack" id="stimpack-button"><span class="action-symbol">✚</span><span class="action-title">Стимулятор</span><small>Восстановить до 35 здоровья</small><kbd>5</kbd></button>
+              <button class="action-card retreat-action" type="button" data-action="retreat" id="retreat-button"><span class="action-symbol">←</span><span class="action-title">Отступить</span><small>Увеличить дистанцию до врага</small><kbd>6</kbd></button>
+            </div>
+            <div class="action-footnote"><span>КОМАНДЫ: 1–6</span><span>ВРАГ ОТВЕТИТ ПОСЛЕ ТВОЕГО ХОДА</span></div>
+          </section>
+
+          <aside class="field-panel">
+            <div class="panel-heading"><div><span class="eyebrow-small">СОСТОЯНИЕ</span><h3>Снаряжение</h3><span id="current-profile" class="loadout-readout"></span></div><span class="condition-dot"></span></div>
+            <div class="equipment"><span class="equipment-mark">⌁</span><div><small>В РУКАХ</small><strong id="weapon-label">Карабин «Волтек»</strong></div><span id="weapon-range" class="equipment-range">ДАЛЬНОСТЬ 3</span></div>
+            <div class="vats-meter"><span>V.A.T.S. · ЗАРЯДЫ ПРИЦЕЛА</span><div id="vats-dots" class="vats-dots"></div><strong id="vats-count">02 / 03</strong></div>
+            <div class="condition-row"><span>ПРОЧНОСТЬ ОРУЖИЯ</span><strong id="weapon-condition-label">300 / 300</strong></div>
+            <div class="condition-track"><i id="weapon-condition-fill"></i></div>
+            <div class="log-heading"><span>РАДИОЖУРНАЛ</span><span class="live-state"><i></i> LIVE</span></div>
+            <div id="feed" class="feed" aria-live="polite" aria-relevant="additions"></div>
+          </aside>
+        </div>
+
+        <section id="supplies-panel" class="overlay-panel supplies-panel" hidden>
+          <span class="eyebrow-small">УЧАСТОК ПРОЙДЕН</span><h2>Тайник у дороги</h2><p id="supplies-message">До следующего патруля есть время. Выбери один запас.</p>
+          <div class="supply-options"><button type="button" class="supply-card" data-supply="medical"><span class="supply-icon">✚</span><strong>Медицинский набор</strong><small>Восстановить 35 здоровья и получить стимулятор</small><b>ВЫБРАТЬ →</b></button><button type="button" class="supply-card" data-supply="repair"><span class="supply-icon">⚒</span><strong>Детали для карабина</strong><small>Починить 40% прочности и получить стимулятор</small><b>ВЫБРАТЬ →</b></button></div>
+        </section>
+
+        <section id="ending-panel" class="overlay-panel ending-panel" hidden>
+          <span id="ending-kicker" class="eyebrow-small">ПЕРЕДАЧА УСПЕШНА</span><h2 id="ending-title">Караван услышал сигнал</h2><p id="ending-message"></p><button id="join-caravan" class="primary-button" type="button" hidden>II · Присоединиться к каравану →</button> <button id="restart-button" class="primary-button" type="button">ПРОЙТИ МАРШРУТ ЕЩЁ РАЗ <span>↻</span></button>
+        </section>
+      </section>
+
+      <section id="crossing" hidden aria-labelledby="crossing-title">
+        <header class="crossing-header"><div><p class="eyebrow-small">Глава II · Караван НКР</p><h1 id="crossing-title">Сухое <span>русло</span></h1><p>Освободи переправу. Курьер, стрелки и санитары ходят по очереди.</p></div><div class="round-dial">РАУНД <strong id="cross-round">01</strong></div></header>
+        <div class="cross-layout">
+          <div class="map-surface"><div class="map-caption"><b>Переправа у Новака</b><span>Поле 7 × 5</span></div><div class="hex-board" id="hex-board" role="group" aria-label="Поле битвы"></div>
+            <div class="map-legend"><span><i class="ally-key"></i> Караван</span><span><i class="enemy-key"></i> Налётчики</span><span>▧ Завал</span><span>Число на фишке показывает, сколько бойцов в отряде</span></div>
+          </div>
+          <aside class="orders-panel" aria-label="Приказы"><div class="order-heading"><span class="eyebrow-small" id="cross-turn"></span><h2 id="cross-unit"></h2></div>
+            <div id="cross-stats"></div><div class="order-inspect" id="cross-inspect"></div><p id="cross-prompt" aria-live="polite"></p>
+            <button type="button" id="cross-guard" class="primary-button">Оборона · завершить ход</button>
+            <div class="next-order"><h3>Очерёдность</h3><div id="cross-queue"></div></div>
+            <details class="rules"><summary>Правила переправы</summary><p>За ход можно один раз переместиться и затем атаковать, лечить или занять оборону. Дальность считается в шестиугольниках. Завалы и бойцы преграждают движение. Выстрел возможен поверх завалов.</p><p>Урон отряда зависит от числа бойцов. Оборона уменьшает получаемый урон вдвое до следующего хода. Санитары могут дважды восстановить до 12 ОЗ живому отряду в радиусе двух клеток.</p></details><button id="leave-crossing" class="leave-crossing" type="button">Завершить вылазку и выбрать профиль</button>
+          </aside>
+        </div>
+        <section id="cross-result" class="cross-result" hidden aria-live="polite"><h2 id="cross-result-title"></h2><p id="cross-result-text"></p><button id="cross-retry" type="button" class="primary-button">Повторить бой</button> <button id="cross-home" type="button" class="alt-button">К выбору профиля</button></section>
+        <div class="cross-log"><h3>Журнал боя</h3><ol id="cross-log"></ol></div>
+      </section>
+
+      <footer><span>ЗАПИСЬ 014 · ЛИНИЯ МОХАВЕ</span><span>ПОЗВОЛЬ СИГНАЛУ ДОЙТИ</span><span>ПУСТОШЬ · 2287</span></footer>
+    </main>
+  </body>
+</html>
